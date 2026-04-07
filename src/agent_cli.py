@@ -1,3 +1,5 @@
+"""CLI for local LangChain + Ollama agent."""
+
 import os
 from dotenv import load_dotenv
 
@@ -5,6 +7,7 @@ from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage, AIMessage
 from langchain.agents import create_agent
 
+from tools import search_web
 
 # Load variables from the .env file into the environment
 load_dotenv()
@@ -20,20 +23,16 @@ llm = ChatOllama(
     temperature=TEMPERATURE
 )
 
-# Tool(s)
-def get_weather(city: str) -> str:
-    """Get weather for a given city."""
-    return f"It's always sunny in {city}!"
-
-# Agent
+# Agent with search tool
 agent = create_agent(
     model=llm,
-    tools=[get_weather],
-    system_prompt="You are a helpful assistant. Use the available tools when needed.",
+    tools=[search_web],
+    system_prompt="You are a helpful search assistant. Use the search_web tool to find current information when needed.",
 )
 
 
 chat_history = []
+
 
 def chat(question: str) -> str:
     current_turns = len(chat_history) // 2
@@ -64,7 +63,7 @@ def chat(question: str) -> str:
 
 
 if __name__ == "__main__":
-    print("AI Agent! (type 'quit' to exit, 'clear' to reset)\n")
+    print("AI Agent (Local/Ollama)! (type 'quit' to exit, 'clear' to reset)\n")
     while True:
         user_input = input("You: ").strip()
         if not user_input:
